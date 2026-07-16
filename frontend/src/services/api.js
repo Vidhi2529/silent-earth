@@ -1,18 +1,19 @@
 import axios from "axios";
 
 const getApiBaseUrl = () => {
-  if (import.meta.env.VITE_API_BASE_URL) {
-    return import.meta.env.VITE_API_BASE_URL;
-  }
-  // If running in production / deployed environments, default to the Render backend
+  const envUrl = import.meta.env.VITE_API_BASE_URL;
+  
+  // If running on a deployed website, always use the production URL unless a non-localhost custom env URL is explicitly set
   if (
     typeof window !== "undefined" &&
     window.location.hostname !== "localhost" &&
     window.location.hostname !== "127.0.0.1"
   ) {
-    return "https://silent-earth-4.onrender.com/api";
+    if (!envUrl || envUrl.includes("localhost") || envUrl.includes("127.0.0.1")) {
+      return "https://silent-earth-4.onrender.com/api";
+    }
   }
-  return "http://localhost:5000/api";
+  return envUrl || "http://localhost:5000/api";
 };
 
 const API_BASE_URL = getApiBaseUrl();
